@@ -1,7 +1,87 @@
 # Support Ticket Triage Service
 
-An AI-assisted support ticket management platform built with React, FastAPI, Groq and MySQL.
+An AI-assisted support operations dashboard. Incoming tickets are categorized and prioritized using the Groq API, validated with Pydantic, stored in MySQL, and managed through a React dashboard. If the LLM is unavailable or returns invalid data, a deterministic rule-based classifier takes over.
 
-## Project setup and implementation
+## Features
 
-See the repository files for backend, frontend, Docker Compose, tests and GitHub Actions.
+- Create, search, filter, inspect, and update support tickets
+- Groq-powered structured ticket classification
+- Rule-based fallback when the model call fails
+- MySQL persistence with three related tables
+- Dashboard metrics and category analytics
+- FastAPI Swagger documentation
+- Pytest API coverage and GitHub Actions CI
+- Docker Compose for local full-stack development
+
+## Stack
+
+React + Vite · Python · FastAPI · Pydantic · SQLAlchemy · MySQL · Groq API · Pytest · GitHub Actions · Docker
+
+## Run with Docker
+
+1. Copy .env.example to .env.
+2. Add your GROQ_API_KEY. It is optional; the fallback classifier works without it.
+3. Run `docker compose up --build`.
+4. Open the dashboard at http://localhost:8080.
+5. Open API documentation at http://localhost:8000/docs.
+
+## Run locally
+
+Backend:
+```bash
+cd backend
+python -m venv .venv
+# Activate the virtual environment, then:
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Frontend in a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /api/v1/tickets | Create and classify a ticket |
+| GET | /api/v1/tickets | List, search and filter tickets |
+| GET | /api/v1/tickets/{id} | Retrieve ticket details |
+| PATCH | /api/v1/tickets/{id}/status | Update ticket status |
+| GET | /api/v1/analytics/overview | Dashboard metrics |
+| GET | /api/v1/analytics/categories | Category counts |
+| GET | /health | Health check |
+
+List filters: status, priority, category, q, limit, and offset.
+
+## Database
+
+The database uses three tables:
+- tickets: customer details, subject, description, status, and timestamp
+- categories: normalized ticket categories
+- classifications: one classification per ticket, including category, priority, reason, sentiment, and method
+
+The method field records whether Groq or the rule-based fallback produced the result.
+
+## Tests
+
+Run from backend:
+```bash
+python -m pytest -q
+``
+
+Tests use an isolated SQLite database and do not require a Groq API key.
+
+## Security notes
+
+- Keep credentials in .env and never commit it.
+- Use strong, unique database passwords outside local development.
+- Configure CORS_ORIGINS for the actual frontend domain before public deployment.
+- Validate model output before trusting or saving it.
+
+## Project status
+
+This is the initial functional MVP scaffold. The weekly ticket-volume visualization currently uses illustrative sample data; summary cards and category counts are populated from the API.
