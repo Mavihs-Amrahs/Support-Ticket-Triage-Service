@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertCircle, ArrowUpRight, BarChart3, Bell, CheckCircle2,
   ChevronDown, CircleHelp, Clock3, Inbox, LayoutDashboard, LifeBuoy,
-  Plus, Search, Send, ShieldCheck, SlidersHorizontal, Ticket, X
+  Moon, Plus, Search, Send, ShieldCheck, SlidersHorizontal, Sun, Ticket, X
 } from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
@@ -82,6 +82,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [apiOnline, setApiOnline] = useState(false);
   const [notice, setNotice] = useState("");
+  const [theme, setTheme] = useState(() => window.localStorage.getItem("triagedesk-theme") || "light");
 
   async function refresh() {
     try {
@@ -97,6 +98,11 @@ export default function App() {
     }
   }
   useEffect(() => { refresh(); }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("triagedesk-theme", theme);
+  }, [theme]);
 
   const visibleTickets = useMemo(() => tickets.filter((ticket) => {
     const text = [
@@ -148,15 +154,15 @@ export default function App() {
     { label: "Analytics", icon: BarChart3 }
   ];
 
-  return <div className="app-shell">
+  return <div className={"app-shell " + (theme === "dark" ? "theme-dark" : "")}>
     <aside className="sidebar">
       <div className="brand">
         <div className="brand-mark"><LifeBuoy size={21} /></div>
-        <div><b>pulse<span>desk</span></b><small>SUPPORT WORKSPACE</small></div>
+        <div><b>triage<span>desk</span></b><small>BUILT BY SHIVAM · PORTFOLIO</small></div>
       </div>
       <div className="workspace">
-        <div className="workspace-avatar">A</div>
-        <div><b>Acme Workspace</b><small>Support team</small></div>
+        <div className="workspace-avatar">S</div>
+        <div><b>Shivam\'s Workspace</b><small>Personal project</small></div>
         <ChevronDown size={15} />
       </div>
       <div className="nav-label">WORKSPACE</div>
@@ -183,8 +189,8 @@ export default function App() {
           <button onClick={() => setNotice("Help center documentation can be connected here.")}>Open help center ↗</button>
         </div>
         <div className="profile">
-          <div className="avatar">JD</div>
-          <div><b>Jamie Davis</b><small>Support admin</small></div>
+          <div className="avatar">SS</div>
+          <div><b>Shivam Sharma</b><small>Developer · Project owner</small></div>
           <ChevronDown size={15} />
         </div>
       </div>
@@ -194,6 +200,14 @@ export default function App() {
       <header className="topbar">
         <div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div>
         <div className="top-actions">
+          <button
+            className="theme-toggle"
+            onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
           <div className={"api-pill " + (apiOnline ? "online" : "")}>
             <i />{apiOnline ? "API connected" : "Demo preview"}
           </div>
@@ -206,7 +220,7 @@ export default function App() {
         <div className="page-heading">
           <div>
             <div className="eyebrow">SUPPORT OPERATIONS</div>
-            <h1>{active === "Overview" ? "Good morning, Jamie" : active}</h1>
+            <h1>{active === "Overview" ? "Welcome to TriageDesk, Shivam" : active}</h1>
             <p>Here's what's happening with your support queue.</p>
           </div>
           <button className="primary-button" onClick={() => setShowCreate(true)}>
@@ -325,7 +339,7 @@ export default function App() {
           </div>
         </section>
 
-        <footer>© 2026 PulseDesk · Support operations, made clearer.
+        <footer>© 2026 TriageDesk · Designed & built by Shivam Sharma.
           <span><i /> API health is checked when data loads</span></footer>
       </div>
     </main>
