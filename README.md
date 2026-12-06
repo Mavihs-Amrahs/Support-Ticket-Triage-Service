@@ -5,6 +5,8 @@ An AI-assisted support operations dashboard. Incoming tickets are categorized an
 ## Features
 
 - Create, search, filter, inspect, and update support tickets
+- Light/dark theme toggle with the selected theme remembered in the browser
+- Portfolio branding identifying Shivam Sharma as the project builder
 - Groq-powered structured ticket classification
 - Rule-based fallback when the model call fails
 - MySQL persistence with three related tables
@@ -21,9 +23,10 @@ React + Vite · Python · FastAPI · Pydantic · SQLAlchemy · MySQL · Groq API
 
 1. Copy .env.example to .env.
 2. Add your GROQ_API_KEY. It is optional; the fallback classifier works without it.
-3. Run `docker compose up --build`.
-4. Open the dashboard at http://localhost:8080.
-5. Open API documentation at http://localhost:8000/docs.
+3. MySQL is published on host port 3307 (container port 3306) to avoid conflicts with a locally installed MySQL server.
+4. Run `docker compose up --build`.
+5. Open the dashboard at http://localhost:8080.
+6. Open API documentation at http://localhost:8000/docs.
 
 ## Run locally
 
