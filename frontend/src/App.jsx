@@ -16,42 +16,16 @@ const palette = ["#756cf2", "#20a486", "#e9a34c", "#e36e7b", "#8a94a6"];
 const emptyForm = {
   customer_name: "", customer_email: "", subject: "", description: ""
 };
-const demoTickets = [
-  {
-    id: 1048, customer_name: "Olivia Rhye", customer_email: "olivia@acme.co",
-    subject: "Charged twice for my subscription",
-    description: "I was charged twice for this month's subscription.",
-    status: "Open", created_at: new Date().toISOString(),
-    classification: { category: "Billing", priority: "Critical", reason: "Duplicate charge reported.", sentiment: "Frustrated", method: "demo" }
-  },
-  {
-    id: 1047, customer_name: "Phoenix Baker", customer_email: "phoenix@acme.co",
-    subject: "Unable to access my account",
-    description: "I cannot log into my account after resetting my password.",
-    status: "In Progress", created_at: new Date().toISOString(),
-    classification: { category: "Account", priority: "High", reason: "Account access issue.", sentiment: "Neutral", method: "demo" }
-  },
-  {
-    id: 1046, customer_name: "Lana Steiner", customer_email: "lana@acme.co",
-    subject: "Order delivery is delayed",
-    description: "My package has not arrived yet.",
-    status: "Open", created_at: new Date().toISOString(),
-    classification: { category: "Shipping", priority: "Medium", reason: "Delivery delay.", sentiment: "Neutral", method: "demo" }
-  },
-  {
-    id: 1045, customer_name: "Demi Wilkinson", customer_email: "demi@acme.co",
-    subject: "Question about invoice",
-    description: "Can you explain the latest invoice?",
-    status: "Resolved", created_at: new Date().toISOString(),
-    classification: { category: "Billing", priority: "Low", reason: "General invoice question.", sentiment: "Neutral", method: "demo" }
-  }
-];
-
 function priorityClass(priority) {
   return "priority " + String(priority || "low").toLowerCase();
 }
 function statusClass(status) {
   return "status " + String(status || "open").toLowerCase().replace(" ", "-");
+}
+function ticketReference(ticket) {
+  if (ticket.reference) return ticket.reference;
+  const year = new Date(ticket.created_at).getFullYear();
+  return `TD-${year}-${String(ticket.id).padStart(4, "0")}`;
 }
 function StatCard({ icon: Icon, label, value, note, tone }) {
   return <div className="stat-card">
@@ -63,16 +37,12 @@ function StatCard({ icon: Icon, label, value, note, tone }) {
 }
 
 export default function App() {
-  const [tickets, setTickets] = useState(demoTickets);
+  const [tickets, setTickets] = useState([]);
   const [stats, setStats] = useState({
-    total_tickets: 1284, open_tickets: 48, critical_tickets: 8,
-    resolved_tickets: 1210, in_progress: 26
+    total_tickets: 0, open_tickets: 0, critical_tickets: 0,
+    resolved_tickets: 0, in_progress: 0, by_status: {}, by_priority: {}
   });
-  const [categoryData, setCategoryData] = useState([
-    { category: "Billing", count: 34 }, { category: "Technical", count: 28 },
-    { category: "Account", count: 18 }, { category: "Shipping", count: 12 },
-    { category: "General", count: 8 }
-  ]);
+  const [categoryData, setCategoryData] = useState([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All tickets");
   const [active, setActive] = useState("Overview");
@@ -81,10 +51,12 @@ export default function App() {
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
   const [apiOnline, setApiOnline] = useState(false);
+  const [checkingApi, setCheckingApi] = useState(true);
   const [notice, setNotice] = useState("");
   const [theme, setTheme] = useState(() => window.localStorage.getItem("triagedesk-theme") || "light");
 
   async function refresh() {
+    setCheckingApi(true);
     try {
       const results = await Promise.all([
         getTickets({ limit: 100 }), getOverview(), getCategories()
@@ -94,7 +66,16 @@ export default function App() {
       setCategoryData(results[2]);
       setApiOnline(true);
     } catch {
+      // Never mix invented preview data with the user's real support queue.
+      setTickets([]);
+      setStats({
+        total_tickets: 0, open_tickets: 0, critical_tickets: 0,
+        resolved_tickets: 0, in_progress: 0, by_status: {}, by_priority: {}
+      });
+      setCategoryData([]);
       setApiOnline(false);
+    } finally {
+      setCheckingApi(false);
     }
   }
   useEffect(() => { refresh(); }, []);
@@ -103,6 +84,8 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("triagedesk-theme", theme);
   }, [theme]);
+
+  const statusData = Object.entries(stats.by_status || {}).map(([status, count]) => ({ status, count }));
 
   const visibleTickets = useMemo(() => tickets.filter((ticket) => {
     const text = [
@@ -208,8 +191,8 @@ export default function App() {
           >
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <div className={"api-pill " + (apiOnline ? "online" : "")}>
-            <i />{apiOnline ? "API connected" : "Demo preview"}
+          <div className={"api-pill " + (apiOnline ? "online" : checkingApi ? "checking" : "offline")}>
+            <i />{checkingApi ? "Connecting…" : apiOnline ? "API connected" : "API offline"}
           </div>
           <button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button>
           <div className="mini-avatar">SS</div>
@@ -221,7 +204,7 @@ export default function App() {
           <div>
             <div className="eyebrow">SUPPORT OPERATIONS</div>
             <h1>{active === "Overview" ? "Welcome to TriageDesk, Shivam" : active}</h1>
-            <p>Here's what's happening with your support queue.</p>
+            <p>Your support queue, with live ticket data from your database.</p>
           </div>
           <button className="primary-button" onClick={() => setShowCreate(true)}>
             <Plus size={17} /> Create ticket
@@ -242,32 +225,27 @@ export default function App() {
         {active !== "All tickets" && <section className="charts-grid">
           <div className="panel chart-panel">
             <div className="panel-heading">
-              <div><h3>Ticket volume</h3><p>Illustrative weekly activity</p></div>
-              <span className="chart-period">Last 7 days</span>
+              <div><h3>Queue by status</h3><p>Live ticket counts from your database</p></div>
+              <Activity size={17} color="#969baa" />
             </div>
-            <div className="chart-area">
+            {statusData.length ? <div className="chart-area">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={[
-                  { day: "Mon", tickets: 28 }, { day: "Tue", tickets: 38 },
-                  { day: "Wed", tickets: 31 }, { day: "Thu", tickets: 52 },
-                  { day: "Fri", tickets: 43 }, { day: "Sat", tickets: 34 },
-                  { day: "Sun", tickets: 46 }
-                ]}>
+                <BarChart data={statusData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf0f4" />
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#9299a7", fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: "#9299a7", fontSize: 12 }} />
+                  <XAxis dataKey="status" axisLine={false} tickLine={false} tick={{ fill: "#9299a7", fontSize: 11 }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#9299a7", fontSize: 12 }} />
                   <Tooltip />
-                  <Bar dataKey="tickets" fill="#766cf4" radius={[5, 5, 0, 0]} barSize={26} />
+                  <Bar dataKey="count" name="Tickets" fill="#766cf4" radius={[5, 5, 0, 0]} barSize={30} />
                 </BarChart>
               </ResponsiveContainer>
-            </div>
+            </div> : <div className="chart-empty">{apiOnline ? "No tickets yet. Create your first ticket to start tracking activity." : "Connect the API to see live queue activity."}</div>}
           </div>
           <div className="panel chart-panel">
             <div className="panel-heading">
               <div><h3>Tickets by category</h3><p>Current category breakdown</p></div>
               <Activity size={17} color="#969baa" />
             </div>
-            <div className="donut-wrap">
+            {categoryData.length ? <div className="donut-wrap">
               <ResponsiveContainer width="58%" height="100%">
                 <PieChart>
                   <Pie data={categoryData} dataKey="count" nameKey="category" innerRadius={54} outerRadius={76} paddingAngle={3}>
@@ -282,7 +260,7 @@ export default function App() {
                   {item.category}<b>{item.count}</b>
                 </div>)}
               </div>
-            </div>
+            </div> : <div className="chart-empty">{apiOnline ? "Category insights will appear after your first ticket." : "Category insights are unavailable while the API is offline."}</div>}
           </div>
         </section>}
 
@@ -319,7 +297,7 @@ export default function App() {
               <thead><tr><th>TICKET</th><th>CUSTOMER</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>CREATED</th></tr></thead>
               <tbody>
                 {visibleTickets.map((ticket) => <tr key={ticket.id} onClick={() => setSelected(ticket)}>
-                  <td><b className="ticket-title">{ticket.subject}</b><small className="ticket-id">#{ticket.id}</small></td>
+                  <td><b className="ticket-title">{ticket.subject}</b><small className="ticket-id">{ticketReference(ticket)}</small></td>
                   <td><div className="customer">
                     <div className="customer-avatar">{ticket.customer_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>
                     <div><b>{ticket.customer_name}</b><small>{ticket.customer_email}</small></div>
@@ -329,7 +307,7 @@ export default function App() {
                   <td><span className={statusClass(ticket.status)}>{ticket.status}</span></td>
                   <td className="date-cell">{new Date(ticket.created_at).toLocaleDateString()}</td>
                 </tr>)}
-                {!visibleTickets.length && <tr><td colSpan="6" className="empty">No tickets match your search or filter.</td></tr>}
+                {!visibleTickets.length && <tr><td colSpan="6" className="empty">{!apiOnline ? "The API is offline. Start the backend to load your saved tickets." : tickets.length === 0 ? "No tickets yet. Create your first ticket to get started." : "No tickets match your search or filter."}</td></tr>}
               </tbody>
             </table>
           </div>}
@@ -367,7 +345,7 @@ export default function App() {
 
     {selected && <div className="overlay drawer-overlay" onClick={() => setSelected(null)}>
       <div className="detail-drawer" onClick={(event) => event.stopPropagation()}>
-        <div className="drawer-head"><span className="eyebrow">TICKET #{selected.id}</span><button onClick={() => setSelected(null)}><X /></button></div>
+        <div className="drawer-head"><span className="eyebrow">TICKET {ticketReference(selected)}</span><button onClick={() => setSelected(null)}><X /></button></div>
         <h2>{selected.subject}</h2>
         <div className="drawer-customer">
           <div className="customer-avatar">{selected.customer_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>
@@ -376,7 +354,7 @@ export default function App() {
         <div className="drawer-section"><h4>DESCRIPTION</h4><p>{selected.description}</p></div>
         <div className="ai-card">
           <div className="ai-title"><ShieldCheck size={18} /> AI classification
-            <span>{selected.classification?.method === "groq" ? "GROQ AI" : selected.classification?.method === "rules" ? "RULE-BASED" : "DEMO DATA"}</span>
+            <span>{selected.classification?.method === "groq" ? "GROQ AI" : selected.classification?.method === "rules" ? "RULE-BASED" : "NOT RECORDED"}</span>
           </div>
           <div className="ai-grid">
             <div><small>CATEGORY</small><b>{selected.classification?.category}</b></div>
