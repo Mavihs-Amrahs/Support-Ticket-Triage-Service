@@ -5,6 +5,8 @@ An AI-assisted support operations dashboard. Incoming tickets are categorized an
 ## Features
 
 - Create, search, filter, inspect, and update support tickets
+- Human-readable ticket references (for example, TD-2026-0001) backed by stable database IDs
+- Dashboard counts and charts use live API data; sample tickets are not mixed into the workspace
 - Light/dark theme toggle with the selected theme remembered in the browser
 - Portfolio branding identifying Shivam Sharma as the project builder
 - Groq-powered structured ticket classification
@@ -62,6 +64,8 @@ List filters: status, priority, category, q, limit, and offset.
 
 ## Database
 
+Ticket references are generated from the creation year and the database primary key (for example, `TD-2026-0001`). The integer primary key remains the internal identifier for relationships and API routes; the readable reference is returned by the API for display.
+
 The database uses three tables:
 - tickets: customer details, subject, description, status, and timestamp
 - categories: normalized ticket categories
@@ -87,7 +91,7 @@ Tests use an isolated SQLite database and do not require a Groq API key.
 
 ## Project status
 
-This is the initial functional MVP scaffold. The weekly ticket-volume visualization currently uses illustrative sample data; summary cards and category counts are populated from the API.
+This is the initial functional MVP scaffold. The dashboard does not invent preview tickets or chart values when the API is unavailable. It shows an honest connection state and displays live database data once the API responds.
 
 
 ## Architecture and learning guide
