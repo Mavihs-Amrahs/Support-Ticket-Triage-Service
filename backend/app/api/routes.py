@@ -29,6 +29,7 @@ def serialize(ticket: Ticket):
     item = ticket.classification
     return {
         "id": ticket.id,
+        "reference": f"TD-{ticket.created_at.year}-{ticket.id:04d}",
         "customer_name": ticket.customer_name,
         "customer_email": ticket.customer_email,
         "subject": ticket.subject,
