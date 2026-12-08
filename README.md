@@ -88,3 +88,8 @@ Tests use an isolated SQLite database and do not require a Groq API key.
 ## Project status
 
 This is the initial functional MVP scaffold. The weekly ticket-volume visualization currently uses illustrative sample data; summary cards and category counts are populated from the API.
+
+
+## Architecture and learning guide
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed request lifecycle, function-by-function code map, MySQL initialization, Docker networking/ports/volumes, environment variables, testing flow, and current MVP limitations.
