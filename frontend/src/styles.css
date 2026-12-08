@@ -55,3 +55,32 @@
 .theme-dark .chart-area .recharts-cartesian-grid line{stroke:#2a354b}
 .theme-dark .chart-area .recharts-text{fill:#9ba7ba}
 @media(max-width:760px){.theme-dark .sidebar{background:#111827}}
+
+
+/* Workspace-specific ticket references and honest empty/loading states */
+.ticket-id {
+  display: inline-block;
+  margin-top: 5px;
+  color: #7771c9;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .045em;
+  font-variant-numeric: tabular-nums;
+}
+.chart-empty {
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #9299a7;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+.api-pill.offline { color: #a34b56; background: #fff0f1; }
+.api-pill.checking { color: #8a6a2d; background: #fff8e8; }
+.theme-dark .ticket-id { color: #b7b1ff; }
+.theme-dark .chart-empty { color: #9ba7ba; }
+.theme-dark .api-pill.offline { color: #ffb6bd; background: #482a35; }
+.theme-dark .api-pill.checking { color: #f3d18b; background: #443a26; }
