@@ -162,7 +162,7 @@ export default function App() {
       </div>
       <div className="workspace">
         <div className="workspace-avatar">S</div>
-        <div><b>Shivam\'s Workspace</b><small>Personal project</small></div>
+        <div><b>Shivam's Workspace</b><small>Personal project</small></div>
         <ChevronDown size={15} />
       </div>
       <div className="nav-label">WORKSPACE</div>
@@ -212,7 +212,7 @@ export default function App() {
             <i />{apiOnline ? "API connected" : "Demo preview"}
           </div>
           <button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button>
-          <div className="mini-avatar">JD</div>
+          <div className="mini-avatar">SS</div>
         </div>
       </header>
 
