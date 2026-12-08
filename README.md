@@ -25,10 +25,10 @@ React + Vite · Python · FastAPI · Pydantic · SQLAlchemy · MySQL · Groq API
 
 1. Copy .env.example to .env.
 2. Add your GROQ_API_KEY. It is optional; the fallback classifier works without it.
-3. MySQL is published on host port 3307 (container port 3306) to avoid conflicts with a locally installed MySQL server.
+3. MySQL and FastAPI are bound to the host loopback interface only; the browser reaches the API through the frontend Nginx reverse proxy. MySQL uses host port 3307 locally.
 4. Run `docker compose up --build`.
 5. Open the dashboard at http://localhost:8080.
-6. Open API documentation at http://localhost:8000/docs.
+6. Open API documentation locally at http://localhost:8000/docs. For a remote host, use an SSH tunnel rather than exposing the backend port.
 
 ## Run locally
 
