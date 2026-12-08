@@ -20,6 +20,7 @@ class ClassificationOut(BaseModel):
 class TicketOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    reference: str
     customer_name: str
     customer_email: str
     subject: str
